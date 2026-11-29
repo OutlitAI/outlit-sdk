@@ -2339,7 +2339,8 @@
                     "paying",
                     "past_due",
                     "churned"
-                  ]
+                  ],
+                  "description": "Decision order: an active, unpaused subscription reads paying first; trialing is checked next; past_due is checked next; only then can currently covered paid invoice evidence read paying. none: no billing evidence of a live or former paying relationship; trialing: at least one subscription is trialing and none is active/unpaused; paying: has an active, unpaused subscription, including one that charges nothing, or currently covered paid billing evidence after trialing and past_due subscriptions have been ruled out; past_due: no active/trialing subscription wins priority and at least one subscription is past due, even when a covering one-off invoice exists (a customer whose subscriptions are all past due reads past_due); churned: billing evidence ended or lapsed with no current paid coverage. Send several statuses together when a count needs their union."
                 }
               },
               "arr": {
@@ -5730,7 +5731,8 @@
                     "paying",
                     "past_due",
                     "churned"
-                  ]
+                  ],
+                  "description": "Decision order: an active, unpaused subscription reads paying first; trialing is checked next; past_due is checked next; only then can currently covered paid invoice evidence read paying. none: no billing evidence of a live or former paying relationship; trialing: at least one subscription is trialing and none is active/unpaused; paying: has an active, unpaused subscription, including one that charges nothing, or currently covered paid billing evidence after trialing and past_due subscriptions have been ruled out; past_due: no active/trialing subscription wins priority and at least one subscription is past due, even when a covering one-off invoice exists (a customer whose subscriptions are all past due reads past_due); churned: billing evidence ended or lapsed with no current paid coverage."
                 },
                 "activatedAt": {
                   "anyOf": [
@@ -8145,6 +8147,34 @@
                                         ],
                                         "description": "The billing provider's product id (prod_...)."
                                       },
+                                      "sku": {
+                                        "description": "The catalogue SKU from price metadata, product metadata, or the price lookup key; null or absent when none is stored or catalog evidence is unavailable.",
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "skuSource": {
+                                        "description": "Which billing-provider field sku came from; unavailable when the catalog could not be read, so no lower-priority SKU was substituted.",
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "enum": [
+                                              "price_metadata",
+                                              "product_metadata",
+                                              "lookup_key",
+                                              "unavailable"
+                                            ]
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
                                       "productName": {
                                         "anyOf": [
                                           {
@@ -8463,7 +8493,7 @@
                                               "type": "null"
                                             }
                                           ],
-                                          "description": "converted only when a paid subscription invoice after trial end settled money, lapsed when it ended without that payment or expired incomplete, in_progress while still trialing; null while the outcome is unknown."
+                                          "description": "converted only when the same subscription has a positive settled payment strictly after trial end; lapsed when the trial expired incomplete, or when it ended without a qualifying payment (a positive settlement on the same subscription, strictly after trial end) and the payment-evidence read is complete — trial nonconversion evidence, not by itself proof the whole customer churned when another subscription or paid invoice remains; in_progress while still trialing; null while the outcome is unknown, including when payment evidence is incomplete."
                                         }
                                       },
                                       "required": [
@@ -19345,6 +19375,45 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "productId": {
+                          "description": "The billing provider's product id (prod_...).",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "sku": {
+                          "description": "The catalogue SKU from price metadata, product metadata, or the price lookup key; null when none is stored or catalog evidence is unavailable. Absent only in results saved before SKU existed.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "skuSource": {
+                          "description": "Which billing-provider field sku came from; unavailable when the catalog could not be read, so no lower-priority SKU was substituted.",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "price_metadata",
+                                "product_metadata",
+                                "lookup_key",
+                                "unavailable"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -20443,6 +20512,45 @@
                                     ],
                                     "additionalProperties": false,
                                     "description": "amount is in minor units; divide by 10^decimals, or read formatted."
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "productId": {
+                                "description": "The billing provider's product id (prod_...).",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "sku": {
+                                "description": "The catalogue SKU from price metadata, product metadata, or the price lookup key; null when none is stored or catalog evidence is unavailable. Absent only in results saved before SKU existed.",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "skuSource": {
+                                "description": "Which billing-provider field sku came from; unavailable when the catalog could not be read, so no lower-priority SKU was substituted.",
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "price_metadata",
+                                      "product_metadata",
+                                      "lookup_key",
+                                      "unavailable"
+                                    ]
                                   },
                                   {
                                     "type": "null"
@@ -32049,5 +32157,5 @@
       }
     }
   },
-  "x-outlit-contract-hash": "6ae4fad17498a6b1cdd23bc8849b6d4ededdd753e0293d84198916782a3e4e71"
+  "x-outlit-contract-hash": "de03c65a77d02c0cbdbd1c2a1e60aa6903ff06c2a581b4f413bf5df0eb76d497"
 }
