@@ -15585,6 +15585,84 @@ export const publicToolContracts = {
                     },
                   ],
                 },
+                "probability": {
+                  "description": "The deal's served close probability as a fraction from 0 to 1.",
+                  "anyOf": [
+                    {
+                      "type": "number",
+                    },
+                    {
+                      "type": "null",
+                    },
+                  ],
+                },
+                "probabilitySource": {
+                  "description": "Which record supplied probability: the deal itself, or its verified pipeline-stage definition when the deal has none.",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "deal",
+                        "pipeline_stage",
+                      ],
+                    },
+                    {
+                      "type": "null",
+                    },
+                  ],
+                },
+                "probabilityStage": {
+                  "description": "The pipeline and stage that supplied a pipeline_stage probability.",
+                  "type": "object",
+                  "properties": {
+                    "pipelineId": {
+                      "type": "string",
+                    },
+                    "pipelineName": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                        },
+                        {
+                          "type": "null",
+                        },
+                      ],
+                    },
+                    "stageId": {
+                      "type": "string",
+                    },
+                    "stageLabel": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                        },
+                        {
+                          "type": "null",
+                        },
+                      ],
+                    },
+                  },
+                  "required": [
+                    "pipelineId",
+                    "pipelineName",
+                    "stageId",
+                    "stageLabel",
+                  ],
+                  "additionalProperties": false,
+                },
+                "probabilityUnavailableReason": {
+                  "description": "Why probability is null when no deal or verified stage value can be served.",
+                  "type": "string",
+                  "enum": [
+                    "crm_fields_disabled",
+                    "unavailable_at_cutoff",
+                    "unsupported_provider",
+                    "unknown_pipeline",
+                    "unknown_stage",
+                    "no_probability",
+                    "invalid_stage_probability",
+                  ],
+                },
                 "fieldsNext": {
                   "description": "Present when CRM fields were left out to fit: the call that reads them.",
                   "type": "object",
@@ -16847,6 +16925,84 @@ export const publicToolContracts = {
                           {
                             "type": "null",
                           },
+                        ],
+                      },
+                      "probability": {
+                        "description": "The deal's served close probability as a fraction from 0 to 1.",
+                        "anyOf": [
+                          {
+                            "type": "number",
+                          },
+                          {
+                            "type": "null",
+                          },
+                        ],
+                      },
+                      "probabilitySource": {
+                        "description": "Which record supplied probability: the deal itself, or its verified pipeline-stage definition when the deal has none.",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "deal",
+                              "pipeline_stage",
+                            ],
+                          },
+                          {
+                            "type": "null",
+                          },
+                        ],
+                      },
+                      "probabilityStage": {
+                        "description": "The pipeline and stage that supplied a pipeline_stage probability.",
+                        "type": "object",
+                        "properties": {
+                          "pipelineId": {
+                            "type": "string",
+                          },
+                          "pipelineName": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                              },
+                              {
+                                "type": "null",
+                              },
+                            ],
+                          },
+                          "stageId": {
+                            "type": "string",
+                          },
+                          "stageLabel": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                              },
+                              {
+                                "type": "null",
+                              },
+                            ],
+                          },
+                        },
+                        "required": [
+                          "pipelineId",
+                          "pipelineName",
+                          "stageId",
+                          "stageLabel",
+                        ],
+                        "additionalProperties": false,
+                      },
+                      "probabilityUnavailableReason": {
+                        "description": "Why probability is null when no deal or verified stage value can be served.",
+                        "type": "string",
+                        "enum": [
+                          "crm_fields_disabled",
+                          "unavailable_at_cutoff",
+                          "unsupported_provider",
+                          "unknown_pipeline",
+                          "unknown_stage",
+                          "no_probability",
+                          "invalid_stage_probability",
                         ],
                       },
                       "fieldsNext": {
@@ -32861,4 +33017,4 @@ export const schemaTables = [
   "customer_metrics_weekly",
 ] as const
 
-export const sdkConsumerContractHash = "de03c65a77d02c0cbdbd1c2a1e60aa6903ff06c2a581b4f413bf5df0eb76d497" as const
+export const sdkConsumerContractHash = "abd09a9a047266b869bfd03375e919160cbc296c42ae796ff0ebdd06b1846ef0" as const
