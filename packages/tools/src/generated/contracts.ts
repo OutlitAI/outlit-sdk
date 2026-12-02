@@ -15651,7 +15651,7 @@ export const publicToolContracts = {
                   "additionalProperties": false,
                 },
                 "probabilityUnavailableReason": {
-                  "description": "Why probability is null when no deal or verified current stage value can be served; archived or stale stage defaults are never served.",
+                  "description": "Why probability is null when no deal or verified current stage value can be served; archived stage defaults are never served; the current active default is served instead of a stale synced copy.",
                   "type": "string",
                   "enum": [
                     "crm_fields_disabled",
@@ -15661,7 +15661,6 @@ export const publicToolContracts = {
                     "unknown_stage",
                     "archived_pipeline",
                     "archived_stage",
-                    "stale_stage_probability",
                     "pipeline_definitions_unavailable",
                     "no_probability",
                     "invalid_stage_probability",
@@ -16997,7 +16996,7 @@ export const publicToolContracts = {
                         "additionalProperties": false,
                       },
                       "probabilityUnavailableReason": {
-                        "description": "Why probability is null when no deal or verified current stage value can be served; archived or stale stage defaults are never served.",
+                        "description": "Why probability is null when no deal or verified current stage value can be served; archived stage defaults are never served; the current active default is served instead of a stale synced copy.",
                         "type": "string",
                         "enum": [
                           "crm_fields_disabled",
@@ -17007,7 +17006,6 @@ export const publicToolContracts = {
                           "unknown_stage",
                           "archived_pipeline",
                           "archived_stage",
-                          "stale_stage_probability",
                           "pipeline_definitions_unavailable",
                           "no_probability",
                           "invalid_stage_probability",
@@ -33025,4 +33023,4 @@ export const schemaTables = [
   "customer_metrics_weekly",
 ] as const
 
-export const sdkConsumerContractHash = "c5942dc01bccaf612fbc0988b5d26eb00567fcc76cd6af45b943ffdd8dd1d051" as const
+export const sdkConsumerContractHash = "47d9a56db53916706acab8139d08a4085979a7281aab83c354af9ba47fa48809" as const
