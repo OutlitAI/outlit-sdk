@@ -620,7 +620,7 @@ export const publicToolContracts = {
                                 "type": "null",
                               },
                             ],
-                            "description": "Usage run rate: metered invoice lines summed per provider service period for the subscription and currency, averaged over the window and annualized. Retired prices count when they belong to the same metered product; non-metered prices on that product do not.",
+                            "description": "Usage run rate: invoice lines whose provider price is metered, summed per service period for the subscription and currency, averaged over the window and annualized on the cadence of the price that billed each period. Retired metered prices count when their synced catalog identity verifies them; unresolved historical prices are partial evidence, and licensed prices do not count.",
                           },
                           "usageWindow": {
                             "description": "The service-period window behind usage; null or absent when usage is unknown or predates this metadata.",
@@ -683,7 +683,7 @@ export const publicToolContracts = {
                                       ],
                                       "additionalProperties": false,
                                     },
-                                    "description": "Completed provider service periods, oldest first. Each amount is the sum of the subscription's metered usage lines in that period and currency; a period with no usage line is amount 0.",
+                                    "description": "Completed provider service periods, oldest first. Each amount is the sum of metered usage lines in that period and currency. A zero appears only when invoice coverage verified that the period had no usage line.",
                                   },
                                   "count": {
                                     "type": "integer",
@@ -702,7 +702,7 @@ export const publicToolContracts = {
                                   "partial",
                                 ],
                                 "additionalProperties": false,
-                                "description": "The service-period window behind the usage estimate, up to the last three completed periods.",
+                                "description": "The service-period evidence behind the usage estimate. At currency level this is the union of component meter windows, not necessarily a three-period average whose mean reproduces usage; meters can have different anchors and cadences. Read usage as the authoritative run rate and these periods as supporting evidence.",
                               },
                               {
                                 "type": "null",
@@ -2773,7 +2773,7 @@ export const publicToolContracts = {
                                       "type": "null",
                                     },
                                   ],
-                                  "description": "Usage run rate: metered invoice lines summed per provider service period for the subscription and currency, averaged over the window and annualized. Retired prices count when they belong to the same metered product; non-metered prices on that product do not.",
+                                  "description": "Usage run rate: invoice lines whose provider price is metered, summed per service period for the subscription and currency, averaged over the window and annualized on the cadence of the price that billed each period. Retired metered prices count when their synced catalog identity verifies them; unresolved historical prices are partial evidence, and licensed prices do not count.",
                                 },
                                 "usageWindow": {
                                   "description": "The service-period window behind usage; null or absent when usage is unknown or predates this metadata.",
@@ -2836,7 +2836,7 @@ export const publicToolContracts = {
                                             ],
                                             "additionalProperties": false,
                                           },
-                                          "description": "Completed provider service periods, oldest first. Each amount is the sum of the subscription's metered usage lines in that period and currency; a period with no usage line is amount 0.",
+                                          "description": "Completed provider service periods, oldest first. Each amount is the sum of metered usage lines in that period and currency. A zero appears only when invoice coverage verified that the period had no usage line.",
                                         },
                                         "count": {
                                           "type": "integer",
@@ -2855,7 +2855,7 @@ export const publicToolContracts = {
                                         "partial",
                                       ],
                                       "additionalProperties": false,
-                                      "description": "The service-period window behind the usage estimate, up to the last three completed periods.",
+                                      "description": "The service-period evidence behind the usage estimate. At currency level this is the union of component meter windows, not necessarily a three-period average whose mean reproduces usage; meters can have different anchors and cadences. Read usage as the authoritative run rate and these periods as supporting evidence.",
                                     },
                                     {
                                       "type": "null",
@@ -33035,4 +33035,4 @@ export const schemaTables = [
   "customer_metrics_weekly",
 ] as const
 
-export const sdkConsumerContractHash = "d36eb2d0012ef748cc6922908b542d162454e81b7b3e7c321f81680b6cb854f9" as const
+export const sdkConsumerContractHash = "87da22c0b3fb4db5f124f53339eceea9647d213961556b1a99cb33794ea936a1" as const
