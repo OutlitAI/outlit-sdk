@@ -5915,7 +5915,94 @@
                                   "type": "null"
                                 }
                               ],
-                              "description": "Usage estimate."
+                              "description": "Usage run rate: metered invoice lines summed per provider service period for the subscription and currency, averaged over the window and annualized. Retired prices count when they belong to the same metered product; non-metered prices on that product do not."
+                            },
+                            "usageWindow": {
+                              "description": "The service-period window behind usage; null or absent when usage is unknown or predates this metadata.",
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "periods": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "start": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                                          },
+                                          "end": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                                          },
+                                          "amount": {
+                                            "type": "object",
+                                            "properties": {
+                                              "amount": {
+                                                "type": "integer",
+                                                "minimum": -9007199254740991,
+                                                "maximum": 9007199254740991
+                                              },
+                                              "currency": {
+                                                "type": "string",
+                                                "pattern": "^[A-Z]{3}$",
+                                                "description": "ISO 4217 code."
+                                              },
+                                              "decimals": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 4
+                                              },
+                                              "formatted": {
+                                                "type": "string",
+                                                "description": "For example \"$12,000.00\"."
+                                              }
+                                            },
+                                            "required": [
+                                              "amount",
+                                              "currency",
+                                              "decimals",
+                                              "formatted"
+                                            ],
+                                            "additionalProperties": false,
+                                            "description": "amount is in minor units; divide by 10^decimals, or read formatted."
+                                          }
+                                        },
+                                        "required": [
+                                          "start",
+                                          "end",
+                                          "amount"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "description": "Completed provider service periods, oldest first. Each amount is the sum of the subscription's metered usage lines in that period and currency; a period with no usage line is amount 0."
+                                    },
+                                    "count": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991,
+                                      "description": "Number of service periods in periods."
+                                    },
+                                    "partial": {
+                                      "type": "boolean",
+                                      "description": "True when invoice evidence for the usage window is incomplete or uncertain."
+                                    }
+                                  },
+                                  "required": [
+                                    "periods",
+                                    "count",
+                                    "partial"
+                                  ],
+                                  "additionalProperties": false,
+                                  "description": "The service-period window behind the usage estimate, up to the last three completed periods."
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "invoicedLast12Months": {
                               "anyOf": [
@@ -7637,7 +7724,94 @@
                                         "type": "null"
                                       }
                                     ],
-                                    "description": "Usage estimate."
+                                    "description": "Usage run rate: metered invoice lines summed per provider service period for the subscription and currency, averaged over the window and annualized. Retired prices count when they belong to the same metered product; non-metered prices on that product do not."
+                                  },
+                                  "usageWindow": {
+                                    "description": "The service-period window behind usage; null or absent when usage is unknown or predates this metadata.",
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "periods": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "start": {
+                                                  "type": "string",
+                                                  "format": "date-time",
+                                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                                                },
+                                                "end": {
+                                                  "type": "string",
+                                                  "format": "date-time",
+                                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                                                },
+                                                "amount": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "amount": {
+                                                      "type": "integer",
+                                                      "minimum": -9007199254740991,
+                                                      "maximum": 9007199254740991
+                                                    },
+                                                    "currency": {
+                                                      "type": "string",
+                                                      "pattern": "^[A-Z]{3}$",
+                                                      "description": "ISO 4217 code."
+                                                    },
+                                                    "decimals": {
+                                                      "type": "integer",
+                                                      "minimum": 0,
+                                                      "maximum": 4
+                                                    },
+                                                    "formatted": {
+                                                      "type": "string",
+                                                      "description": "For example \"$12,000.00\"."
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "amount",
+                                                    "currency",
+                                                    "decimals",
+                                                    "formatted"
+                                                  ],
+                                                  "additionalProperties": false,
+                                                  "description": "amount is in minor units; divide by 10^decimals, or read formatted."
+                                                }
+                                              },
+                                              "required": [
+                                                "start",
+                                                "end",
+                                                "amount"
+                                              ],
+                                              "additionalProperties": false
+                                            },
+                                            "description": "Completed provider service periods, oldest first. Each amount is the sum of the subscription's metered usage lines in that period and currency; a period with no usage line is amount 0."
+                                          },
+                                          "count": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991,
+                                            "description": "Number of service periods in periods."
+                                          },
+                                          "partial": {
+                                            "type": "boolean",
+                                            "description": "True when invoice evidence for the usage window is incomplete or uncertain."
+                                          }
+                                        },
+                                        "required": [
+                                          "periods",
+                                          "count",
+                                          "partial"
+                                        ],
+                                        "additionalProperties": false,
+                                        "description": "The service-period window behind the usage estimate, up to the last three completed periods."
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   },
                                   "invoicedLast12Months": {
                                     "anyOf": [
@@ -32157,5 +32331,5 @@
       }
     }
   },
-  "x-outlit-contract-hash": "de03c65a77d02c0cbdbd1c2a1e60aa6903ff06c2a581b4f413bf5df0eb76d497"
+  "x-outlit-contract-hash": "d36eb2d0012ef748cc6922908b542d162454e81b7b3e7c321f81680b6cb854f9"
 }
