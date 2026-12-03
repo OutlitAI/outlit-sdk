@@ -620,7 +620,7 @@ export const publicToolContracts = {
                                 "type": "null",
                               },
                             ],
-                            "description": "Usage run rate: finalized subscription_cycle invoices for the subscription and currency, using the latest three whose usage service period has closed. Metered lines are summed per invoice and annualized on the cadence of the price that billed them; a cycle invoice with no metered line or only explicit zero-amount metered lines is a real zero, while ambiguous or unresolved selected evidence is unknown rather than zero. Retired metered prices count when their synced catalog identity verifies them, and licensed prices do not count.",
+                            "description": "Usage run rate: finalized subscription_cycle invoices for the subscription and currency, grouped into the latest three completed service periods per meter. Metered lines are summed per period and annualized on the cadence of the price that billed them; a cycle invoice with no metered line or only explicit zero-amount metered lines is a real zero, while ambiguous or unresolved selected evidence is unknown rather than zero. Retired metered prices count when their synced catalog identity verifies them, and licensed prices do not count.",
                           },
                           "usageWindow": {
                             "description": "The service-period window behind usage; null or absent when usage is unknown or predates this metadata.",
@@ -2773,7 +2773,7 @@ export const publicToolContracts = {
                                       "type": "null",
                                     },
                                   ],
-                                  "description": "Usage run rate: finalized subscription_cycle invoices for the subscription and currency, using the latest three whose usage service period has closed. Metered lines are summed per invoice and annualized on the cadence of the price that billed them; a cycle invoice with no metered line or only explicit zero-amount metered lines is a real zero, while ambiguous or unresolved selected evidence is unknown rather than zero. Retired metered prices count when their synced catalog identity verifies them, and licensed prices do not count.",
+                                  "description": "Usage run rate: finalized subscription_cycle invoices for the subscription and currency, grouped into the latest three completed service periods per meter. Metered lines are summed per period and annualized on the cadence of the price that billed them; a cycle invoice with no metered line or only explicit zero-amount metered lines is a real zero, while ambiguous or unresolved selected evidence is unknown rather than zero. Retired metered prices count when their synced catalog identity verifies them, and licensed prices do not count.",
                                 },
                                 "usageWindow": {
                                   "description": "The service-period window behind usage; null or absent when usage is unknown or predates this metadata.",
@@ -33035,4 +33035,4 @@ export const schemaTables = [
   "customer_metrics_weekly",
 ] as const
 
-export const sdkConsumerContractHash = "6e693c3e4d2ad249e48ecf5c98b3145b1826a008943bbae30021114b92167fbb" as const
+export const sdkConsumerContractHash = "b60b5d348c53191b945f658533a32be4c25354d2bd87f2ab6408727e0982c70f" as const
