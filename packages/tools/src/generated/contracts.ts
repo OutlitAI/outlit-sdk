@@ -620,7 +620,7 @@ export const publicToolContracts = {
                                 "type": "null",
                               },
                             ],
-                            "description": "Usage run rate: finalized subscription_cycle invoices for the subscription and currency, using the latest three whose usage service period has closed. Metered lines are summed per invoice and annualized on the cadence of the price that billed them; a cycle invoice with no metered line is a real zero, while ambiguous or unresolved selected evidence is unknown rather than zero. Retired metered prices count when their synced catalog identity verifies them, and licensed prices do not count.",
+                            "description": "Usage run rate: finalized subscription_cycle invoices for the subscription and currency, using the latest three whose usage service period has closed. Metered lines are summed per invoice and annualized on the cadence of the price that billed them; a cycle invoice with no metered line or only explicit zero-amount metered lines is a real zero, while ambiguous or unresolved selected evidence is unknown rather than zero. Retired metered prices count when their synced catalog identity verifies them, and licensed prices do not count.",
                           },
                           "usageWindow": {
                             "description": "The service-period window behind usage; null or absent when usage is unknown or predates this metadata.",
@@ -683,7 +683,7 @@ export const publicToolContracts = {
                                       ],
                                       "additionalProperties": false,
                                     },
-                                    "description": "Completed provider service periods, oldest first. Each amount is the sum of metered usage lines in that period and currency. A zero appears only when a finalized subscription_cycle invoice verified that the cycle had no usage line.",
+                                    "description": "Completed provider service periods, oldest first. Each amount is the sum of metered usage lines in that period and currency. A zero appears only when a finalized subscription_cycle invoice verified that the cycle had no usage line or had only explicit zero-amount usage lines.",
                                   },
                                   "count": {
                                     "type": "integer",
@@ -2773,7 +2773,7 @@ export const publicToolContracts = {
                                       "type": "null",
                                     },
                                   ],
-                                  "description": "Usage run rate: finalized subscription_cycle invoices for the subscription and currency, using the latest three whose usage service period has closed. Metered lines are summed per invoice and annualized on the cadence of the price that billed them; a cycle invoice with no metered line is a real zero, while ambiguous or unresolved selected evidence is unknown rather than zero. Retired metered prices count when their synced catalog identity verifies them, and licensed prices do not count.",
+                                  "description": "Usage run rate: finalized subscription_cycle invoices for the subscription and currency, using the latest three whose usage service period has closed. Metered lines are summed per invoice and annualized on the cadence of the price that billed them; a cycle invoice with no metered line or only explicit zero-amount metered lines is a real zero, while ambiguous or unresolved selected evidence is unknown rather than zero. Retired metered prices count when their synced catalog identity verifies them, and licensed prices do not count.",
                                 },
                                 "usageWindow": {
                                   "description": "The service-period window behind usage; null or absent when usage is unknown or predates this metadata.",
@@ -2836,7 +2836,7 @@ export const publicToolContracts = {
                                             ],
                                             "additionalProperties": false,
                                           },
-                                          "description": "Completed provider service periods, oldest first. Each amount is the sum of metered usage lines in that period and currency. A zero appears only when a finalized subscription_cycle invoice verified that the cycle had no usage line.",
+                                          "description": "Completed provider service periods, oldest first. Each amount is the sum of metered usage lines in that period and currency. A zero appears only when a finalized subscription_cycle invoice verified that the cycle had no usage line or had only explicit zero-amount usage lines.",
                                         },
                                         "count": {
                                           "type": "integer",
@@ -33035,4 +33035,4 @@ export const schemaTables = [
   "customer_metrics_weekly",
 ] as const
 
-export const sdkConsumerContractHash = "fb968101753093d3c618b9ee0f70a27e92faa2e6ecbf3424dccc5ad2d4c21bfe" as const
+export const sdkConsumerContractHash = "6e693c3e4d2ad249e48ecf5c98b3145b1826a008943bbae30021114b92167fbb" as const
