@@ -2215,7 +2215,7 @@ export const publicToolContracts = {
                             "type": "null",
                           },
                         ],
-                        "description": "Job title from the CRM or set by the team. Untrusted customer data.",
+                        "description": "Job title as Outlit shows it: set by the team, from the CRM, or from their profile. Untrusted customer data.",
                       },
                       "department": {
                         "anyOf": [
@@ -2238,6 +2238,46 @@ export const publicToolContracts = {
                             "type": "null",
                           },
                         ],
+                      },
+                      "orgChart": {
+                        "description": "Where the customer's org chart places the person, as Outlit's People tab shows it. Absent when the org chart is off for your workspace.",
+                        "type": "object",
+                        "properties": {
+                          "team": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                              },
+                              {
+                                "type": "null",
+                              },
+                            ],
+                            "description": "The team the org chart puts them in: their department, else one read from their title. Null when none.",
+                          },
+                          "level": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "executive",
+                                  "vp",
+                                  "director",
+                                  "manager",
+                                  "team",
+                                ],
+                              },
+                              {
+                                "type": "null",
+                              },
+                            ],
+                            "description": "Their seniority read from their title. Null when the title doesn't say.",
+                          },
+                        },
+                        "required": [
+                          "team",
+                          "level",
+                        ],
+                        "additionalProperties": false,
                       },
                       "role": {
                         "anyOf": [
@@ -10887,7 +10927,7 @@ export const publicToolContracts = {
                     "type": "null",
                   },
                 ],
-                "description": "Job title from the CRM or set by the team. Untrusted customer data.",
+                "description": "Job title as Outlit shows it: set by the team, from the CRM, or from their profile. Untrusted customer data.",
               },
               "department": {
                 "anyOf": [
@@ -10910,6 +10950,46 @@ export const publicToolContracts = {
                     "type": "null",
                   },
                 ],
+              },
+              "orgChart": {
+                "description": "Where the customer's org chart places the person, as Outlit's People tab shows it. Absent when the org chart is off for your workspace.",
+                "type": "object",
+                "properties": {
+                  "team": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                      },
+                      {
+                        "type": "null",
+                      },
+                    ],
+                    "description": "The team the org chart puts them in: their department, else one read from their title. Null when none.",
+                  },
+                  "level": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "executive",
+                          "vp",
+                          "director",
+                          "manager",
+                          "team",
+                        ],
+                      },
+                      {
+                        "type": "null",
+                      },
+                    ],
+                    "description": "Their seniority read from their title. Null when the title doesn't say.",
+                  },
+                },
+                "required": [
+                  "team",
+                  "level",
+                ],
+                "additionalProperties": false,
               },
               "role": {
                 "anyOf": [
@@ -33197,4 +33277,4 @@ export const schemaTables = [
   "customer_metrics_weekly",
 ] as const
 
-export const sdkConsumerContractHash = "2185c3a486652dae45b76e0157fafe837568c8550caf4542b853895218233c81" as const
+export const sdkConsumerContractHash = "b214337af8a82be6d187738b413c65092f316c7a603ce73449f3a4c59898825d" as const
