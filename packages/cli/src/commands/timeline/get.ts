@@ -17,6 +17,9 @@ const legacyTimelineChannelMap = {
   internal: "system",
 } as const
 
+const timelineFilterProperties =
+  publicToolContracts.outlit_get_timeline.inputSchema.properties.filters.properties
+
 /** Channels are lowercase on the wire; any case is accepted, and so are the old channel names. */
 function normalizeTimelineChannels(value: string): string[] {
   return [
@@ -80,13 +83,11 @@ export default defineCommand({
     },
     "start-date": {
       type: "string",
-      description:
-        "Start datetime for the event range (ISO 8601, e.g. 2025-01-01T00:00:00Z). When set, --timeframe is ignored.",
+      description: `${timelineFilterProperties.after.description} When set, --timeframe is ignored.`,
     },
     "end-date": {
       type: "string",
-      description:
-        "End datetime for the event range (ISO 8601, e.g. 2025-03-01T23:59:59.999Z). --timeframe counts back from it.",
+      description: `${timelineFilterProperties.before.description} --timeframe counts back from it.`,
     },
     "product-detail": {
       type: "string",
