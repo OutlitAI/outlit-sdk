@@ -928,15 +928,45 @@ describe("createOutlitClient", () => {
       [],
     )
 
-    for (const name of [
-      "outlit_get_play",
-      "outlit_save_play",
-      "outlit_save_play_segment",
-      "outlit_install_play",
-      "outlit_start_play",
+    const params = {
+      key: "help_as_they_grow",
+      outcome: {
+        kind: "product_event",
+        event: "report.published",
+        subject: "account",
+        withinDays: 30,
+      },
+    }
+    const play = {
+      params,
+      endWaitDays: 3,
+      approaches: [
+        {
+          approachId: "a",
+          handling: "review_first",
+          segmentIds: ["managed"],
+          sender: { kind: "owner_mailbox" },
+          steps: [
+            { stepId: "first", wait: 0, words: { kind: "guidance", guidance: "Offer help." } },
+          ],
+        },
+      ],
+    }
+    for (const [name, input] of [
+      ["outlit_list_plays", { includeOutcomeEvents: true }],
+      ["outlit_get_play", { playId: "play_1" }],
+      ["outlit_save_play", { play, idempotencyKey: "test" }],
+      [
+        "outlit_preview_play_messages",
+        { play, playRevision: 1, approachId: "a", stepId: "first", mode: "others" },
+      ],
+      ["outlit_preview_play_install", { params }],
+      ["outlit_install_play", { params, confirmToken: "0123456789abcdef" }],
+      ["outlit_start_play", { playId: "play_1", customerId: "customer_1", idempotencyKey: "test" }],
+      ["outlit_save_play_segment", {}],
     ] as const) {
       // @ts-expect-error An untyped caller can still supply a staff-only tool name.
-      await expect(client.callTool(name, {})).rejects.toThrow(`Unknown public tool: ${name}`)
+      await expect(client.callTool(name, input)).rejects.toThrow(`Unknown public tool: ${name}`)
     }
     expect(fetch).not.toHaveBeenCalled()
   })
