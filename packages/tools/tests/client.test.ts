@@ -914,6 +914,33 @@ describe("createOutlitClient", () => {
     )
   })
 
+  test("keeps staff-only Plays out of public discovery, OpenAPI and client dispatch", async () => {
+    const fetch = vi.fn()
+    const client = createOutlitClient({ apiKey: "ok_abcdefghijklmnopqrstuvwxyz123456", fetch })
+    const spec = JSON.parse(
+      readFileSync(resolve(import.meta.dirname, "../../../docs/openapi.json"), "utf8"),
+    )
+    const schemas = Object.keys(spec.components.schemas)
+    expect(schemas).toContain("ToolInput_outlit_get_customer")
+    const playTool = /^outlit_(?:[a-z]+_)*plays?(?:_|$)/
+    expect(allPublicToolNames.filter((name) => playTool.test(name))).toEqual([])
+    expect(schemas.filter((key) => playTool.test(key.replace(/^Tool(Input|Output)_/, "")))).toEqual(
+      [],
+    )
+
+    for (const name of [
+      "outlit_get_play",
+      "outlit_save_play",
+      "outlit_save_play_segment",
+      "outlit_install_play",
+      "outlit_start_play",
+    ] as const) {
+      // @ts-expect-error An untyped caller can still supply a staff-only tool name.
+      await expect(client.callTool(name, {})).rejects.toThrow(`Unknown public tool: ${name}`)
+    }
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
   test("rejects unknown tool names at runtime", async () => {
     const client = createOutlitClient({
       apiKey: "ok_abcdefghijklmnopqrstuvwxyz123456",
