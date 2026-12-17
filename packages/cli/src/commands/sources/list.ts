@@ -16,6 +16,9 @@ import { outputError } from "../../lib/output"
 import { toWireSourceTypes } from "../../lib/source-types"
 
 const sourceTypeDescription = toolSourceTypes.join(", ")
+const sourceFilterProperties =
+  publicToolContracts.outlit_list_sources.inputSchema.properties.filters.properties
+
 function parseLimit(value: string | undefined, json: boolean): number | undefined {
   if (!value) return undefined
 
@@ -103,11 +106,11 @@ export default defineCommand({
     },
     after: {
       type: "string",
-      description: "Filter to sources occurring after this ISO 8601 datetime",
+      description: sourceFilterProperties.after.description,
     },
     before: {
       type: "string",
-      description: "Filter to sources occurring before this ISO 8601 datetime",
+      description: sourceFilterProperties.before.description,
     },
     limit: {
       type: "string",

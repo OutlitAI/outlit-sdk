@@ -16,6 +16,8 @@ import { outputError } from "../lib/output"
 import { hiddenArg } from "../lib/strict-args"
 
 const sourceTypeDescription = toolSourceTypes.join(", ")
+const searchFilterProperties =
+  publicToolContracts.outlit_search_customer_context.inputSchema.properties.filters.properties
 
 export default defineCommand({
   meta: {
@@ -54,13 +56,11 @@ export default defineCommand({
     },
     after: {
       type: "string",
-      description:
-        "Filter to events occurring after this datetime (ISO 8601, e.g. 2025-01-01T00:00:00Z)",
+      description: searchFilterProperties.after.description,
     },
     before: {
       type: "string",
-      description:
-        "Filter to events occurring before this datetime (ISO 8601, e.g. 2025-03-31T23:59:59Z)",
+      description: searchFilterProperties.before.description,
     },
     "source-types": {
       type: "string",

@@ -149,4 +149,18 @@ describe("customer-surface documentation", () => {
     expect(cliDocs).not.toContain('"channel": "SDK"')
     expect(cliDocs).not.toContain('"channel": "COMMUNICATION"')
   })
+
+  test("documents date-only bounds anywhere the CLI accepts them", () => {
+    const cliDocs = readDoc("docs/cli/commands.mdx")
+
+    expect(cliDocs.match(/ISO 8601 date or date-time/g)).toHaveLength(8)
+    for (const example of [
+      "outlit timeline get acme.com --start-date 2025-01-01 --end-date 2025-03-01",
+      "outlit facts list acme.com --status active --source-types call,opportunity --after 2025-01-01",
+      'outlit search "renewal risk" --after 2025-01-01 --before 2025-03-31',
+      "outlit sources list --after 2026-01-01 --before 2026-01-31 --limit 25",
+    ]) {
+      expect(cliDocs).toContain(example)
+    }
+  })
 })
