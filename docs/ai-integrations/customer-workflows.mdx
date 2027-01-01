@@ -3,7 +3,7 @@ title: "Customer workflows"
 description: "Evidence-first workflows for churn, renewals, expansion, and customer collaboration using the Outlit CLI or MCP tools."
 ---
 
-These recipes are written for agents and automation scripts. The CLI, MCP, and `POST /api/tools/call` expose **corresponding capabilities** — but not identical names or shapes. `outlit query` maps to `outlit_query`, `customers set-owner` maps to `outlit_set_customer_owner`, and kebab-case flags map to camelCase schema fields (`--billing-status` → `billingStatus`). MCP/API readers should follow tool names and input schemas, not CLI spellings.
+These recipes are written for agents and automation scripts. The CLI, MCP, and `POST /api/tools/call` expose **corresponding capabilities** — but not identical names or shapes. `outlit query` maps to `outlit_query`, `customers set-owner` maps to `outlit_set_customer_owner`, and kebab-case flags map to camelCase schema fields (`--billing-status paying` → `{ "filters": { "billingStatus": ["paying"] } }`). MCP/API readers should follow tool names and input schemas, not CLI spellings.
 
 **Evidence rules that apply to every recipe:** cite what you retrieved, check `content.status` and `content.data.page.hasMore` before treating source content as complete, and treat missing fields, empty results, and absent permalinks as *unavailable evidence* — never as negative evidence.
 

@@ -40,6 +40,8 @@ const sourceTypeDescription = toolSourceTypes.join(", ")
 const unsupportedFactTypes: readonly string[] = unsupportedCustomerFactTypes.map((value) =>
   value.toLowerCase(),
 )
+const factFilterProperties =
+  publicToolContracts.outlit_list_facts.inputSchema.properties.filters.properties
 
 function isOneOf(values: readonly string[], value: unknown): value is string {
   return typeof value === "string" && values.includes(value)
@@ -121,11 +123,11 @@ export default defineCommand({
     ...factIncludeArg,
     after: {
       type: "string",
-      description: "Filter to facts occurring after this ISO 8601 datetime",
+      description: factFilterProperties.after.description,
     },
     before: {
       type: "string",
-      description: "Filter to facts occurring before this ISO 8601 datetime",
+      description: factFilterProperties.before.description,
     },
   },
   async run({ args }) {

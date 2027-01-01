@@ -16,7 +16,7 @@ Outlit is the product that monitors customers and completes approved customer wo
 | `@outlit/pi` | Pi agents with embedded Outlit tools | `OUTLIT_API_KEY` | [Pi](/ai-integrations/pi) |
 | Tracking SDKs | Emitting events into Outlit (not querying) | `pk_` public key in the URL path | [Tracking](/tracking/quickstart) |
 
-CLI, MCP, and the gateway share **one underlying tool catalog and authorization model** — but names and input shapes differ per surface. The CLI wraps tools in kebab-case commands/flags (`outlit customers list --billing-status PAYING`), while MCP and the API use tool names and camelCase schema fields (`outlit_list_customers`, `billingStatus`). Pick whichever host fits; capabilities and permissions are the same.
+CLI, MCP, and the gateway share **one underlying tool catalog and authorization model** — but names and input shapes differ per surface. The CLI wraps tools in kebab-case commands/flags (`outlit customers list --billing-status paying`), while MCP and the API use tool names and camelCase schema fields (`outlit_list_customers`, `filters.billingStatus`). Pick whichever host fits; capabilities and permissions are the same.
 
 ## How an agent answers a customer question
 
