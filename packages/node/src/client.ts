@@ -157,7 +157,7 @@ export class Outlit {
       properties: options.properties,
     })
 
-    this.queue.enqueue(event)
+    this.enqueue(event)
   }
 
   /**
@@ -201,7 +201,7 @@ export class Outlit {
       customerTraits: options.customerTraits,
     })
 
-    this.queue.enqueue(event)
+    this.enqueue(event)
   }
 
   /** User namespace method for identity. */
@@ -247,17 +247,23 @@ export class Outlit {
   // INTERNAL METHODS
   // ============================================
 
+  private enqueue(event: TrackerEvent): void {
+    // A full batch sends at once, and nobody awaits that send. Without a catch, a failed
+    // request would be an unhandled rejection, which ends the host process.
+    this.queue.enqueue(event).catch((error) => this.logFlushError(error))
+  }
+
+  private logFlushError(error: unknown): void {
+    // Non-retryable errors are already handled and logged in sendEvents().
+    if (this.isNonRetryableTransportError(error)) return
+    console.error("[Outlit] Flush error:", error)
+  }
+
   private startFlushTimer(): void {
     if (this.flushTimer) return
 
     this.flushTimer = setInterval(() => {
-      this.queue.flushIfIdle().catch((error) => {
-        if (this.isNonRetryableTransportError(error)) {
-          // Already handled and logged in sendEvents().
-          return
-        }
-        console.error("[Outlit] Flush error:", error)
-      })
+      this.queue.flushIfIdle().catch((error) => this.logFlushError(error))
     }, this.flushInterval)
 
     // Don't block process exit
