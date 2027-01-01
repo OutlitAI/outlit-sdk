@@ -179,3 +179,106 @@ describe("EventQueue.flush", () => {
     expect(queue.flushing).toBe(false)
   })
 })
+
+describe("EventQueue batching", () => {
+  const many = (count: number, prefix = "e") =>
+    Array.from({ length: count }, (_, index) => event(`${prefix}${index}`))
+  const sizes = (batches: string[][]) => batches.map((batch) => batch.length)
+
+  async function drain(send: ReturnType<typeof controlledSend>, promise: Promise<void>) {
+    let done = false
+    promise.then(
+      () => {
+        done = true
+      },
+      () => {
+        done = true
+      },
+    )
+    for (let index = 0; !done && index < 50; index++) {
+      await send.settle()
+      send.pending[index]?.resolve()
+    }
+    await promise
+  }
+
+  it("splits 250 queued events into ordered batches of at most 100, each event once", async () => {
+    const send = controlledSend()
+    const queue = new EventQueue({ maxSize: 1000, onFlush: send.onFlush })
+    for (const item of many(250)) await queue.enqueue(item)
+
+    await drain(send, queue.flush())
+
+    expect(sizes(send.batches)).toEqual([100, 100, 50])
+    expect(send.batches.flat()).toEqual(names(many(250)))
+    expect(queue.size).toBe(0)
+  })
+
+  it("never exceeds maxBatchSize when it is lower than 100", async () => {
+    const send = controlledSend()
+    const queue = new EventQueue({ maxSize: 30, onFlush: send.onFlush })
+    const first = queue.enqueue(event("hold")) // below maxSize: stays queued
+    await send.settle()
+    for (const item of many(70)) void queue.enqueue(item)
+    send.pending[0]?.resolve()
+    await first
+
+    await drain(send, queue.flush())
+
+    expect(send.batches.flat()).toHaveLength(71)
+    for (const batch of send.batches) expect(batch.length).toBeLessThanOrEqual(30)
+  })
+
+  it("caps a maxBatchSize above 100 at 100 events per request", async () => {
+    const send = controlledSend()
+    const queue = new EventQueue({ maxSize: 500, onFlush: send.onFlush })
+    for (const item of many(250)) await queue.enqueue(item)
+
+    await drain(send, queue.flush())
+
+    expect(Math.max(...sizes(send.batches))).toBe(100)
+    expect(send.batches.flat()).toEqual(names(many(250)))
+  })
+
+  it("requeues only the failed batch and later ones, ahead of newer events", async () => {
+    const send = controlledSend()
+    const queue = new EventQueue({ maxSize: 1000, onFlush: send.onFlush })
+    for (const item of many(250)) await queue.enqueue(item)
+    const failure = new Error("503")
+
+    const flushing = queue.flush()
+    await send.settle()
+    send.pending[0]?.resolve()
+    await send.settle()
+    send.pending[1]?.reject(failure)
+    await expect(flushing).rejects.toBe(failure)
+
+    expect(sizes(send.batches)).toEqual([100, 100])
+    expect(queue.size).toBe(150)
+
+    // Retry: the failed batch and the rest go out in order, before anything newer.
+    await queue.enqueue(event("newer"))
+    const retry = queue.flush()
+    await drain(send, retry)
+    expect(send.batches.slice(2).flat()).toEqual([...names(many(250)).slice(100), "newer"])
+  })
+
+  it("drops a rejected batch, still sends the rest, and reports the failure", async () => {
+    const send = controlledSend()
+    const queue = new EventQueue({ maxSize: 1000, onFlush: send.onFlush })
+    for (const item of many(250)) await queue.enqueue(item)
+    const rejected = Object.assign(new Error("400"), { retryable: false })
+
+    const flushing = queue.flush()
+    await send.settle()
+    send.pending[0]?.reject(rejected)
+    await send.settle()
+    send.pending[1]?.resolve()
+    await send.settle()
+    send.pending[2]?.resolve()
+
+    await expect(flushing).rejects.toBe(rejected)
+    expect(sizes(send.batches)).toEqual([100, 100, 50])
+    expect(queue.size).toBe(0)
+  })
+})

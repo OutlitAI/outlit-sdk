@@ -141,6 +141,29 @@ describe("Outlit", () => {
     expect(outlit.queueSize).toBe(0)
   })
 
+  it("logs a failed automatic send and sends its events later", async () => {
+    const unhandled = vi.fn()
+    process.on("unhandledRejection", unhandled)
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {})
+    const outlit = new Outlit({ publicKey: "pk_test", flushInterval: 60_000, maxBatchSize: 2 })
+
+    try {
+      fetchMock.mockResolvedValueOnce({ ok: false, status: 503, text: async () => "down" })
+      outlit.track({ email: "a@example.com", eventName: "first" })
+      outlit.identify({ email: "a@example.com" })
+      await new Promise((resolve) => setTimeout(resolve, 20))
+
+      expect(unhandled).not.toHaveBeenCalled()
+      expect(logged).toHaveBeenCalledWith("[Outlit] Flush error:", expect.any(Error))
+      expect(outlit.queueSize).toBe(2)
+
+      await outlit.shutdown()
+      expect(getLastPayload().events).toHaveLength(2)
+    } finally {
+      process.off("unhandledRejection", unhandled)
+    }
+  })
+
   it("exposes only ordinary identity and tracking APIs", async () => {
     const outlit = new Outlit({ publicKey: "pk_test", flushInterval: 60_000 })
 
