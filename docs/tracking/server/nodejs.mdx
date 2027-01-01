@@ -83,7 +83,7 @@ const outlit = new Outlit({
 </ParamField>
 
 <ParamField path="maxBatchSize" type="number" default="100">
-  Maximum events per batch before auto-flush.
+  Maximum events per batch before auto-flush. Requests never carry more than 100 events, so larger values are capped at 100.
 </ParamField>
 
 <ParamField path="timeout" type="number" default="10000">

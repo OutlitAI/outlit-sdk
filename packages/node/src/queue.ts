@@ -1,4 +1,4 @@
-import type { TrackerEvent } from "@outlit/core"
+import { MAX_BATCH_SIZE, type TrackerEvent } from "@outlit/core"
 
 // ============================================
 // EVENT QUEUE
@@ -19,11 +19,14 @@ export interface QueueOptions {
 export class EventQueue {
   private queue: TrackerEvent[] = []
   private maxSize: number
+  private batchSize: number
   private onFlush: (events: TrackerEvent[]) => Promise<void>
   private inFlight: Promise<void> | null = null
 
   constructor(options: QueueOptions) {
     this.maxSize = options.maxSize ?? 100
+    // The ingest API takes at most MAX_BATCH_SIZE events per request, whatever maxSize says.
+    this.batchSize = Math.max(1, Math.min(Math.floor(this.maxSize) || 1, MAX_BATCH_SIZE))
     this.onFlush = options.onFlush
   }
 
@@ -83,17 +86,26 @@ export class EventQueue {
     }
   }
 
+  /**
+   * Send events in order, at most batchSize per request. A retryable failure stops the send and
+   * puts the failed batch and every later one back ahead of newer events; batches already
+   * accepted are not requeued. A non-retryable batch is dropped (as before, to avoid infinite
+   * retry loops), the rest still go out, and the first such error is rethrown at the end.
+   */
   private async send(events: TrackerEvent[]): Promise<void> {
-    try {
-      await this.onFlush(events)
-    } catch (error) {
-      // Re-add events for retryable failures only.
-      // Non-retryable failures (e.g. invalid config 4xx) are dropped to avoid infinite retry loops.
-      if (!isNonRetryableError(error)) {
-        this.queue = [...events, ...this.queue]
+    let fatal: unknown
+    for (let start = 0; start < events.length; start += this.batchSize) {
+      try {
+        await this.onFlush(events.slice(start, start + this.batchSize))
+      } catch (error) {
+        if (!isNonRetryableError(error)) {
+          this.queue = [...events.slice(start), ...this.queue]
+          throw fatal ?? error
+        }
+        fatal ??= error
       }
-      throw error
     }
+    if (fatal) throw fatal
   }
 
   /**
